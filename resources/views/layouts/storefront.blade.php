@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}" class="h-full scroll-smooth">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}" class="scroll-smooth">
 
 <head>
     <meta charset="utf-8">
@@ -20,185 +20,284 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="h-full bg-[#FAF9F6] text-stone-900 font-sans antialiased flex flex-col selection:bg-stone-900 selection:text-white {{ app()->getLocale() === 'ar' ? 'font-sans' : '' }}"
+<body class="min-h-screen bg-[#FAF9F6] text-stone-900 font-sans antialiased flex flex-col selection:bg-stone-900 selection:text-white {{ app()->getLocale() === 'ar' ? 'font-sans' : '' }}"
     x-data="{
           mobileNav: false,
           searchOpen: false,
           bagCount: {{ \App\Models\CartItem::when(Auth::check(), fn($q) => $q->where('user_id', Auth::id()))->when(!Auth::check(), fn($q) => $q->where('session_id', session()->getId()))->sum('quantity') }}
       }">
 
-    <!-- Announcement Bar & Language Switcher -->
-    @if(setting('announcement_enabled', true))
-    <aside aria-label="Announcement" class="bg-stone-950 text-stone-300 text-[11px] uppercase tracking-[0.15em] py-2 px-4 border-b border-stone-800">
-        <div class="max-w-7xl mx-auto flex items-center justify-between">
-            <div class="hidden sm:block text-stone-500 text-[10px]">
-                {{ setting('site_name', 'Minimalist Atelier') }} • {{ app()->getLocale() === 'ar' ? 'مصر' : 'Egypt' }}
-            </div>
-            <div class="text-center font-medium grow sm:grow-0">
-                <a href="{{ setting('announcement_link', '/shop') }}" class="hover:underline">
-                    {{ setting('announcement_text', __('Complimentary express courier delivery on orders over 1,000 EGP • Use code WELCOME10')) }}
-                </a>
-            </div>
-            <!-- Language Switcher -->
-            <div>
-                @if(app()->getLocale() === 'ar')
-                <a href="{{ route('language.switch', 'en') }}" class="inline-flex items-center space-x-1 space-x-reverse bg-stone-900 hover:bg-stone-800 text-stone-200 px-2.5 py-1 text-[10px] font-bold rounded-none border border-stone-700 transition-colors" title="Switch to English">
-                    <span>🇬🇧</span>
-                    <span>English</span>
-                </a>
-                @else
-                <a href="{{ route('language.switch', 'ar') }}" class="inline-flex items-center space-x-1 bg-stone-900 hover:bg-stone-800 text-stone-200 px-2.5 py-1 text-[10px] font-bold rounded-none border border-stone-700 transition-colors" title="التحويل للغة العربية">
-                    <span>🇪🇬</span>
-                    <span>العربية</span>
-                </a>
-                @endif
-            </div>
-        </div>
-    </aside>
-    @endif
-
-    <!-- Navigation Header -->
-    <header class="sticky top-0 z-40 bg-[#FAF9F6]/90 backdrop-blur-md border-b border-stone-200/80 transition-all duration-300">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-20">
-                <!-- Mobile Menu Button -->
-                <div class="flex items-center lg:hidden">
-                    <button type="button" @click="mobileNav = !mobileNav" class="p-2 text-stone-700 hover:text-stone-950 focus:outline-hidden" aria-label="Toggle navigation">
-                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path x-show="!mobileNav" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16" />
-                            <path x-show="mobileNav" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
+    <!-- Sticky Top Navigation Wrapper (Announcement Bar + Main Header Fixed on Scroll) -->
+    <div class="sticky top-0 z-40 w-full shadow-xs bg-[#FAF9F6]">
+        <!-- Announcement Bar & Language Switcher -->
+        @if(setting('announcement_enabled', true))
+        <aside aria-label="Announcement" class="bg-stone-950 text-stone-300 text-[10px] sm:text-[11px] uppercase tracking-wider py-1.5 px-3 sm:px-4 border-b border-stone-800">
+            <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+                <div class="hidden md:block text-stone-500 text-[10px] shrink-0">
+                    {{ setting('site_name', 'Minimalist Atelier') }} • {{ app()->getLocale() === 'ar' ? 'مصر' : 'Egypt' }}
                 </div>
-
-                <!-- Desktop Navigation Links -->
-                <nav class="hidden lg:flex items-center space-x-8 space-x-reverse text-[13px] tracking-[0.1em] uppercase font-semibold text-stone-700">
-                    <a href="{{ route('shop') }}" class="hover:text-stone-950 transition-colors {{ request()->routeIs('shop') && !request('category') ? 'text-stone-950 font-bold border-b-2 border-stone-950 pb-1' : '' }}">{{ __('The Collection') }}</a>
-                    <a href="{{ route('shop', ['category' => 'men']) }}" class="hover:text-stone-950 transition-colors {{ request('category') === 'men' ? 'text-stone-950 font-bold' : '' }}">{{ __('Men') }}</a>
-                    <a href="{{ route('shop', ['category' => 'women']) }}" class="hover:text-stone-950 transition-colors {{ request('category') === 'women' ? 'text-stone-950 font-bold' : '' }}">{{ __('Women') }}</a>
-                    <a href="{{ route('shop', ['category' => 'essentials']) }}" class="hover:text-stone-950 transition-colors {{ request('category') === 'essentials' ? 'text-stone-950 font-bold' : '' }}">{{ __('Essentials') }}</a>
-                </nav>
-
-                <!-- Brand Logo -->
-                <div class="flex-1 lg:flex-initial text-center lg:text-left">
-                    <a href="{{ route('home') }}" class="inline-block group">
-                        @if(setting('site_logo'))
-                            <img src="{{ asset('storage/' . setting('site_logo')) }}" alt="{{ setting('site_name', 'ATELIER') }}" class="h-9 sm:h-11 mx-auto object-contain">
-                        @else
-                            <span class="font-serif text-2xl sm:text-3xl tracking-[0.25em] font-medium text-stone-950 uppercase group-hover:opacity-80 transition-opacity">
-                                {{ setting('site_name', 'ATELIER') }}
-                            </span>
-                            <span class="block text-[9px] tracking-[0.35em] text-stone-500 uppercase -mt-1 font-sans">
-                                {{ setting('site_tagline', app()->getLocale() === 'ar' ? 'أتيليه مينيماليست' : 'Minimalist Edition') }}
-                            </span>
-                        @endif
+                <div class="text-center font-medium grow truncate px-1">
+                    <a href="{{ setting('announcement_link', '/shop') }}" class="hover:underline">
+                        {{ setting('announcement_text', __('Complimentary express courier delivery on orders over 1,000 EGP • Use code WELCOME10')) }}
                     </a>
                 </div>
+                <!-- Language Switcher -->
+                <div class="shrink-0">
+                    @if(app()->getLocale() === 'ar')
+                    <a href="{{ route('language.switch', 'en') }}" class="inline-flex items-center gap-1 bg-stone-900 hover:bg-stone-800 text-stone-200 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold border border-stone-700 transition-colors" title="Switch to English">
+                        <span>🇬🇧</span>
+                        <span>EN</span>
+                    </a>
+                    @else
+                    <a href="{{ route('language.switch', 'ar') }}" class="inline-flex items-center gap-1 bg-stone-900 hover:bg-stone-800 text-stone-200 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold border border-stone-700 transition-colors" title="التحويل للغة العربية">
+                        <span>🇪🇬</span>
+                        <span>عربي</span>
+                    </a>
+                    @endif
+                </div>
+            </div>
+        </aside>
+        @endif
 
-                <!-- Right Utility Icons -->
-                <div class="flex items-center space-x-6 space-x-reverse">
-                    <!-- Search Button -->
-                    <button type="button" @click="searchOpen = !searchOpen" class="text-stone-700 hover:text-stone-950 p-1" aria-label="{{ __('Search') }}">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-4.35-4.35m1.35-5.65a7 7 0 11-14 0 7 7 0 0114 0z" />
-                        </svg>
-                    </button>
-
-                    <!-- Language Switcher in Header (Compact) -->
-                    <div class="hidden sm:block">
-                        @if(app()->getLocale() === 'ar')
-                        <a href="{{ route('language.switch', 'en') }}" class="text-xs font-semibold uppercase text-stone-600 hover:text-stone-950 border border-stone-300 px-2 py-1 tracking-wider">
-                            EN
-                        </a>
-                        @else
-                        <a href="{{ route('language.switch', 'ar') }}" class="text-xs font-semibold text-stone-600 hover:text-stone-950 border border-stone-300 px-2 py-1 font-sans">
-                            عربي
-                        </a>
-                        @endif
-                    </div>
-
-                    <!-- Account / Auth -->
-                    <div class="relative" x-data="{ open: false }">
-                        @auth
-                        <button @click="open = !open" @click.outside="open = false" class="flex items-center space-x-2 space-x-reverse text-stone-800 hover:text-stone-950 text-xs tracking-wider uppercase font-medium">
-                            <span class="hidden md:inline">{{ Str::limit(Auth::user()->name, 12) }}</span>
-                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+        <!-- Navigation Header -->
+        <header class="bg-[#FAF9F6]/95 backdrop-blur-md border-b border-stone-200/80">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16 sm:h-20">
+                    <!-- Mobile Menu Button -->
+                    <div class="flex items-center lg:hidden">
+                        <button type="button" @click="mobileNav = true" class="p-2 -m-2 text-stone-800 hover:text-stone-950 focus:outline-hidden" aria-label="Open navigation menu">
+                            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 6h16M4 12h16M4 18h16" />
                             </svg>
                         </button>
-                        <div x-show="open" x-transition class="absolute {{ app()->getLocale() === 'ar' ? 'left-0' : 'right-0' }} mt-3 w-56 bg-white rounded-none shadow-xl border border-stone-200 py-2 z-50 text-xs tracking-wider uppercase">
-                            <div class="px-4 py-2 border-b border-stone-100 text-stone-500 font-sans normal-case text-xs">
-                                {{ __('Signed in as') }}<br><strong class="text-stone-900">{{ Auth::user()->email }}</strong>
-                            </div>
-                            @if(Auth::user()->isAdmin())
-                            <a href="/admin" class="block px-4 py-2.5 text-amber-700 hover:bg-stone-50 font-bold">{{ __('Admin Panel') }}</a>
-                            @endif
-                            <a href="{{ route('account.orders') }}" class="block px-4 py-2.5 text-stone-700 hover:bg-stone-50">{{ __('Orders & History') }}</a>
-                            <form method="POST" action="{{ route('logout') }}" class="border-t border-stone-100 mt-1">
-                                @csrf
-                                <button type="submit" class="w-full text-{{ app()->getLocale() === 'ar' ? 'right' : 'left' }} px-4 py-2.5 text-stone-600 hover:bg-stone-50">{{ __('Sign Out') }}</button>
-                            </form>
-                        </div>
-                        @else
-                        <a href="{{ route('login') }}" class="text-stone-700 hover:text-stone-950 p-1" title="{{ __('Sign In') }}">
-                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                            </svg>
-                        </a>
-                        @endauth
                     </div>
 
-                    <!-- Shopping Bag -->
-                    <a href="{{ route('cart.index') }}" class="relative text-stone-800 hover:text-stone-950 p-1 group flex items-center" aria-label="{{ __('Shopping Bag') }}">
-                        <svg class="w-6 h-6 transition-transform group-hover:scale-105" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                        </svg>
-                        <span x-show="bagCount > 0" x-text="bagCount" class="absolute -top-1 {{ app()->getLocale() === 'ar' ? '-left-1.5' : '-right-1.5' }} bg-stone-950 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold"></span>
-                    </a>
+                    <!-- Desktop Navigation Links -->
+                    <nav class="hidden lg:flex items-center space-x-8 space-x-reverse text-[13px] tracking-[0.1em] uppercase font-semibold text-stone-700">
+                        <a href="{{ route('shop') }}" class="hover:text-stone-950 transition-colors {{ request()->routeIs('shop') && !request('category') ? 'text-stone-950 font-bold border-b-2 border-stone-950 pb-1' : '' }}">{{ __('The Collection') }}</a>
+                        <a href="{{ route('shop', ['category' => 'men']) }}" class="hover:text-stone-950 transition-colors {{ request('category') === 'men' ? 'text-stone-950 font-bold' : '' }}">{{ __('Men') }}</a>
+                        <a href="{{ route('shop', ['category' => 'women']) }}" class="hover:text-stone-950 transition-colors {{ request('category') === 'women' ? 'text-stone-950 font-bold' : '' }}">{{ __('Women') }}</a>
+                        <a href="{{ route('shop', ['category' => 'essentials']) }}" class="hover:text-stone-950 transition-colors {{ request('category') === 'essentials' ? 'text-stone-950 font-bold' : '' }}">{{ __('Essentials') }}</a>
+                    </nav>
+
+                    <!-- Brand Logo -->
+                    <div class="flex-1 lg:flex-initial text-center lg:text-left">
+                        <a href="{{ route('home') }}" class="inline-block group py-1">
+                            @if(setting('site_logo'))
+                                <img src="{{ asset('storage/' . setting('site_logo')) }}" alt="{{ setting('site_name', 'ATELIER') }}" class="h-8 sm:h-11 mx-auto object-contain">
+                            @else
+                                <span class="font-serif text-xl sm:text-3xl tracking-[0.2em] sm:tracking-[0.25em] font-medium text-stone-950 uppercase group-hover:opacity-80 transition-opacity">
+                                    {{ setting('site_name', 'ATELIER') }}
+                                </span>
+                                <span class="block text-[8px] sm:text-[9px] tracking-[0.3em] text-stone-500 uppercase -mt-0.5 sm:-mt-1 font-sans">
+                                    {{ setting('site_tagline', app()->getLocale() === 'ar' ? 'أتيليه مينيماليست' : 'Minimalist Edition') }}
+                                </span>
+                            @endif
+                        </a>
+                    </div>
+
+                    <!-- Right Utility Icons -->
+                    <div class="flex items-center space-x-3 sm:space-x-6 space-x-reverse">
+                        <!-- Search Button -->
+                        <button type="button" @click="searchOpen = !searchOpen" class="text-stone-700 hover:text-stone-950 p-1.5" aria-label="{{ __('Search') }}">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-4.35-4.35m1.35-5.65a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </button>
+
+                        <!-- Language Switcher in Header (Desktop) -->
+                        <div class="hidden sm:block">
+                            @if(app()->getLocale() === 'ar')
+                            <a href="{{ route('language.switch', 'en') }}" class="text-xs font-semibold uppercase text-stone-600 hover:text-stone-950 border border-stone-300 px-2 py-1 tracking-wider">
+                                EN
+                            </a>
+                            @else
+                            <a href="{{ route('language.switch', 'ar') }}" class="text-xs font-semibold text-stone-600 hover:text-stone-950 border border-stone-300 px-2 py-1 font-sans">
+                                عربي
+                            </a>
+                            @endif
+                        </div>
+
+                        <!-- Account / Auth (Desktop) -->
+                        <div class="relative hidden sm:block" x-data="{ open: false }">
+                            @auth
+                            <button @click="open = !open" @click.outside="open = false" class="flex items-center space-x-2 space-x-reverse text-stone-800 hover:text-stone-950 text-xs tracking-wider uppercase font-medium">
+                                <span class="hidden md:inline">{{ Str::limit(Auth::user()->name, 12) }}</span>
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                </svg>
+                            </button>
+                            <div x-show="open" x-transition class="absolute {{ app()->getLocale() === 'ar' ? 'left-0' : 'right-0' }} mt-3 w-56 bg-white rounded-none shadow-xl border border-stone-200 py-2 z-50 text-xs tracking-wider uppercase">
+                                <div class="px-4 py-2 border-b border-stone-100 text-stone-500 font-sans normal-case text-xs">
+                                    {{ __('Signed in as') }}<br><strong class="text-stone-900">{{ Auth::user()->email }}</strong>
+                                </div>
+                                @if(Auth::user()->isAdmin())
+                                <a href="/admin" class="block px-4 py-2.5 text-amber-700 hover:bg-stone-50 font-bold">{{ __('Admin Panel') }}</a>
+                                @endif
+                                <a href="{{ route('account.orders') }}" class="block px-4 py-2.5 text-stone-700 hover:bg-stone-50">{{ __('Orders & History') }}</a>
+                                <form method="POST" action="{{ route('logout') }}" class="border-t border-stone-100 mt-1">
+                                    @csrf
+                                    <button type="submit" class="w-full text-{{ app()->getLocale() === 'ar' ? 'right' : 'left' }} px-4 py-2.5 text-stone-600 hover:bg-stone-50">{{ __('Sign Out') }}</button>
+                                </form>
+                            </div>
+                            @else
+                            <a href="{{ route('login') }}" class="text-stone-700 hover:text-stone-950 p-1" title="{{ __('Sign In') }}">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                </svg>
+                            </a>
+                            @endauth
+                        </div>
+
+                        <!-- Shopping Bag -->
+                        <a href="{{ route('cart.index') }}" class="relative text-stone-800 hover:text-stone-950 p-1.5 group flex items-center" aria-label="{{ __('Shopping Bag') }}">
+                            <svg class="w-6 h-6 transition-transform group-hover:scale-105" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                            </svg>
+                            <span x-show="bagCount > 0" x-text="bagCount" class="absolute -top-0.5 {{ app()->getLocale() === 'ar' ? '-left-1' : '-right-1' }} bg-stone-950 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold"></span>
+                        </a>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Search Drawer / Bar -->
-        <div x-show="searchOpen" x-transition.opacity class="border-t border-stone-200 bg-white/95 px-4 py-4 sm:px-6">
-            <div class="max-w-3xl mx-auto">
-                <form action="{{ route('shop') }}" method="GET" class="relative">
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="{{ __('Search garments, textures, or SKU (e.g. Linen, Chino, Silk)...') }}"
-                        class="w-full bg-stone-100 border-none px-4 py-3 text-sm text-stone-900 placeholder-stone-400 focus:ring-2 focus:ring-stone-900 rounded-none">
-                    <button type="submit" class="absolute {{ app()->getLocale() === 'ar' ? 'left-3' : 'right-3' }} top-3 text-stone-500 hover:text-stone-900 text-xs uppercase tracking-widest font-semibold">
-                        {{ __('Search') }}
-                    </button>
-                </form>
+            <!-- Search Drawer / Bar -->
+            <div x-cloak x-show="searchOpen" x-transition.opacity class="border-t border-stone-200 bg-white px-4 py-3 sm:py-4 sm:px-6 shadow-md">
+                <div class="max-w-3xl mx-auto">
+                    <form action="{{ route('shop') }}" method="GET" class="relative flex items-center">
+                        <input type="text" name="search" value="{{ request('search') }}" placeholder="{{ __('Search garments, textures, or SKU (e.g. Linen, Chino, Silk)...') }}"
+                            class="w-full bg-stone-100 border-none px-4 py-2.5 sm:py-3 text-xs sm:text-sm text-stone-900 placeholder-stone-400 focus:ring-2 focus:ring-stone-900 rounded-none">
+                        <button type="submit" class="absolute {{ app()->getLocale() === 'ar' ? 'left-3' : 'right-3' }} top-2 sm:top-3 text-stone-500 hover:text-stone-900 text-xs uppercase tracking-widest font-semibold">
+                            {{ __('Search') }}
+                        </button>
+                    </form>
+                </div>
             </div>
-        </div>
+        </header>
+    </div>
 
-        <!-- Mobile Nav Menu -->
-        <div x-show="mobileNav" x-transition class="lg:hidden bg-[#FAF9F6] border-b border-stone-200 px-6 py-6 space-y-4 text-xs uppercase tracking-[0.15em] font-medium">
-            <a href="{{ route('shop') }}" class="block py-2 text-stone-900">{{ __('The Collection') }}</a>
-            <a href="{{ route('shop', ['category' => 'men']) }}" class="block py-2 text-stone-700">{{ __('Men') }}</a>
-            <a href="{{ route('shop', ['category' => 'women']) }}" class="block py-2 text-stone-700">{{ __('Women') }}</a>
-            <a href="{{ route('shop', ['category' => 'essentials']) }}" class="block py-2 text-stone-700">{{ __('Essentials') }}</a>
+    <!-- Mobile Off-Canvas Drawer Navigation (Direct Child of Body to Prevent Backdrop & Containing-Block Issues) -->
+    <div x-cloak x-show="mobileNav" class="relative z-50 lg:hidden" role="dialog" aria-modal="true">
+        <!-- Backdrop -->
+        <div x-show="mobileNav"
+             x-transition:enter="transition-opacity ease-linear duration-300"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100"
+             x-transition:leave="transition-opacity ease-linear duration-200"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0"
+             @click="mobileNav = false"
+             class="fixed inset-0 bg-stone-950/60 backdrop-blur-xs"></div>
 
-            <div class="pt-4 border-t border-stone-200 flex items-center justify-between">
-                <span class="text-stone-500">اللغة / Language:</span>
-                @if(app()->getLocale() === 'ar')
-                <a href="{{ route('language.switch', 'en') }}" class="text-xs font-bold text-stone-900 underline">Switch to English (🇬🇧)</a>
-                @else
-                <a href="{{ route('language.switch', 'ar') }}" class="text-xs font-bold text-stone-900 underline">التحويل للعربية (🇪🇬)</a>
+        <!-- Full Height Slide-over Drawer Panel -->
+        <div x-show="mobileNav"
+             x-transition:enter="transition ease-in-out duration-300 transform"
+             x-transition:enter-start="{{ app()->getLocale() === 'ar' ? 'translate-x-full' : '-translate-x-full' }}"
+             x-transition:enter-end="translate-x-0"
+             x-transition:leave="transition ease-in-out duration-200 transform"
+             x-transition:leave-start="translate-x-0"
+             x-transition:leave-end="{{ app()->getLocale() === 'ar' ? 'translate-x-full' : '-translate-x-full' }}"
+             class="fixed inset-y-0 {{ app()->getLocale() === 'ar' ? 'right-0' : 'left-0' }} z-50 w-[85%] max-w-xs bg-[#FAF9F6] shadow-2xl p-6 flex flex-col justify-between h-full overflow-y-auto">
+
+            <div>
+                <!-- Drawer Header: Brand info + Close Button (Flex spacing prevents overlap) -->
+                <div class="flex items-start justify-between gap-4 pb-5 border-b border-stone-200">
+                    <div class="min-w-0 flex-1">
+                        <span class="font-serif text-lg tracking-[0.2em] font-medium text-stone-950 uppercase block truncate">
+                            {{ setting('site_name', 'ATELIER') }}
+                        </span>
+                        <span class="text-[9px] tracking-[0.25em] text-stone-500 uppercase block truncate">
+                            {{ setting('site_tagline', 'Minimalist Edition') }}
+                        </span>
+                    </div>
+                    <button type="button" @click="mobileNav = false" class="p-2 -m-2 text-stone-500 hover:text-stone-950 shrink-0" aria-label="Close menu">
+                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Navigation Links -->
+                <nav class="py-5 space-y-1 text-xs uppercase tracking-[0.15em] font-medium">
+                    <a href="{{ route('shop') }}" @click="mobileNav = false"
+                       class="flex items-center justify-between py-3 text-stone-900 border-b border-stone-100 {{ request()->routeIs('shop') && !request('category') ? 'font-bold' : '' }}">
+                        <span>{{ __('The Collection') }}</span>
+                        <span class="text-stone-400">→</span>
+                    </a>
+                    <a href="{{ route('shop', ['category' => 'men']) }}" @click="mobileNav = false"
+                       class="flex items-center justify-between py-3 text-stone-700 hover:text-stone-950 border-b border-stone-100 {{ request('category') === 'men' ? 'font-bold text-stone-950' : '' }}">
+                        <span>{{ __('Men') }}</span>
+                        <span class="text-stone-400">→</span>
+                    </a>
+                    <a href="{{ route('shop', ['category' => 'women']) }}" @click="mobileNav = false"
+                       class="flex items-center justify-between py-3 text-stone-700 hover:text-stone-950 border-b border-stone-100 {{ request('category') === 'women' ? 'font-bold text-stone-950' : '' }}">
+                        <span>{{ __('Women') }}</span>
+                        <span class="text-stone-400">→</span>
+                    </a>
+                    <a href="{{ route('shop', ['category' => 'essentials']) }}" @click="mobileNav = false"
+                       class="flex items-center justify-between py-3 text-stone-700 hover:text-stone-950 border-b border-stone-100 {{ request('category') === 'essentials' ? 'font-bold text-stone-950' : '' }}">
+                        <span>{{ __('Essentials') }}</span>
+                        <span class="text-stone-400">→</span>
+                    </a>
+                </nav>
+
+                <!-- Client Account Links -->
+                <div class="pt-2 pb-6 space-y-2 text-xs uppercase tracking-wider">
+                    <span class="text-[10px] tracking-widest text-stone-400 font-bold block mb-2">{{ __('Client Account') }}</span>
+                    @auth
+                        <div class="bg-stone-100 p-3 mb-2">
+                            <span class="text-stone-500 text-[10px] block font-sans lowercase">{{ Auth::user()->email }}</span>
+                            <span class="font-bold text-stone-900 block mt-0.5">{{ Auth::user()->name }}</span>
+                        </div>
+                        @if(Auth::user()->isAdmin())
+                            <a href="/admin" class="flex items-center gap-2 py-2 text-amber-700 font-bold">
+                                <span>⚙️</span>
+                                <span>{{ __('Admin Panel') }}</span>
+                            </a>
+                        @endif
+                        <a href="{{ route('account.orders') }}" @click="mobileNav = false" class="flex items-center gap-2 py-2 text-stone-700 hover:text-stone-950">
+                            <span>📦</span>
+                            <span>{{ __('Orders & History') }}</span>
+                        </a>
+                        <form method="POST" action="{{ route('logout') }}" class="pt-2">
+                            @csrf
+                            <button type="submit" class="text-stone-500 hover:text-red-600 text-xs underline">
+                                {{ __('Sign Out') }}
+                            </button>
+                        </form>
+                    @else
+                        <a href="{{ route('login') }}" class="block w-full text-center bg-stone-950 text-white py-3 text-xs uppercase tracking-widest font-bold">
+                            {{ __('Sign In') }}
+                        </a>
+                        <a href="{{ route('register') }}" class="block w-full text-center border border-stone-300 text-stone-800 py-2.5 text-xs uppercase tracking-widest font-medium mt-2">
+                            {{ __('Create Account') }}
+                        </a>
+                    @endauth
+                </div>
+            </div>
+
+            <!-- Drawer Footer with Language switch & contact -->
+            <div class="pt-5 border-t border-stone-200 text-xs">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-stone-500">{{ app()->getLocale() === 'ar' ? 'اللغة' : 'Language' }}:</span>
+                    @if(app()->getLocale() === 'ar')
+                        <a href="{{ route('language.switch', 'en') }}" class="font-bold text-stone-900 border border-stone-300 px-3 py-1">
+                            English (🇬🇧)
+                        </a>
+                    @else
+                        <a href="{{ route('language.switch', 'ar') }}" class="font-bold text-stone-900 border border-stone-300 px-3 py-1 font-sans">
+                            العربية (🇪🇬)
+                        </a>
+                    @endif
+                </div>
+                @if(setting('contact_phone'))
+                    <div class="text-[11px] text-stone-500">
+                        <span>{{ __('Concierge') }}:</span>
+                        <a href="tel:{{ setting('contact_phone') }}" class="text-stone-800 font-semibold mx-1">{{ setting('contact_phone') }}</a>
+                    </div>
                 @endif
             </div>
-
-            @auth
-            <a href="{{ route('account.orders') }}" class="block py-2 text-stone-700">{{ __('Orders & History') }}</a>
-            @if(Auth::user()->isAdmin())
-            <a href="/admin" class="block py-2 text-amber-700 font-bold">{{ __('Admin Panel') }}</a>
-            @endif
-            @else
-            <a href="{{ route('login') }}" class="block py-2 text-stone-700">{{ __('Sign In') }}</a>
-            <a href="{{ route('register') }}" class="block py-2 text-stone-700">{{ __('Create Account') }}</a>
-            @endauth
         </div>
-    </header>
+    </div>
 
     <!-- Global Toast / Alerts -->
     <main class="flex-1">

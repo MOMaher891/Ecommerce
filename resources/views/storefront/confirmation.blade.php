@@ -1,19 +1,19 @@
 @extends('layouts.storefront', ['title' => __('Order Placed Successfully') . ' ' . $order->order_number . ' • Minimalist Atelier'])
 
 @section('content')
-<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20">
-    <div class="bg-white border border-stone-200 p-8 sm:p-12 space-y-10">
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-20">
+    <div class="bg-white border border-stone-200 p-4 sm:p-12 space-y-6 sm:space-y-10">
         <!-- Header -->
-        <div class="text-center space-y-4 border-b border-stone-200 pb-8">
-            <div class="w-16 h-16 mx-auto rounded-full bg-stone-950 text-white flex items-center justify-center">
-                <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <div class="text-center space-y-3 sm:space-y-4 border-b border-stone-200 pb-6 sm:pb-8">
+            <div class="w-14 h-14 sm:w-16 sm:h-16 mx-auto rounded-full bg-stone-950 text-white flex items-center justify-center">
+                <svg class="w-7 h-7 sm:w-8 sm:h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                 </svg>
             </div>
-            <span class="text-xs uppercase tracking-[0.2em] font-semibold text-stone-500 block">
+            <span class="text-[10px] sm:text-xs uppercase tracking-[0.2em] font-semibold text-stone-500 block">
                 {{ __('Order Placed Successfully') }}
             </span>
-            <h1 class="font-serif text-3xl sm:text-5xl text-stone-950 font-normal">
+            <h1 class="font-serif text-2xl sm:text-5xl text-stone-950 font-normal">
                 {{ __('Thank you for your patronage.') }}
             </h1>
             <p class="text-xs sm:text-sm text-stone-600 font-light max-w-md mx-auto leading-relaxed">
@@ -93,9 +93,9 @@
         @endif
 
         <!-- Snapshot Info Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-stone-200 text-xs">
-            <div class="bg-stone-50 p-6 border border-stone-200 space-y-2">
-                <h4 class="font-bold uppercase tracking-wider text-stone-900 text-[11px]">{{ __('Courier Destination Snapshot') }}</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 pt-4 border-t border-stone-200 text-xs">
+            <div class="bg-stone-50 p-4 sm:p-6 border border-stone-200 space-y-1.5 sm:space-y-2">
+                <h4 class="font-bold uppercase tracking-wider text-stone-900 text-[10px] sm:text-[11px]">{{ __('Courier Destination Snapshot') }}</h4>
                 <p class="font-bold text-stone-950">{{ $order->address?->recipient_name }}</p>
                 <p class="text-stone-600">{{ $order->address?->phone_number }}</p>
                 <p class="text-stone-600">{{ $order->address?->street_address }}</p>
@@ -105,14 +105,14 @@
                 <p class="text-stone-600">{{ $order->address?->city }}، {{ $order->address?->governorate }}، مصر</p>
             </div>
 
-            <div class="bg-stone-50 p-6 border border-stone-200 space-y-2">
-                <h4 class="font-bold uppercase tracking-wider text-stone-900 text-[11px]">{{ __('Payment & Settlement') }}</h4>
+            <div class="bg-stone-50 p-4 sm:p-6 border border-stone-200 space-y-1.5 sm:space-y-2">
+                <h4 class="font-bold uppercase tracking-wider text-stone-900 text-[10px] sm:text-[11px]">{{ __('Payment & Settlement') }}</h4>
                 <p><span class="text-stone-500">{{ __('Method:') }}</span> <strong class="text-stone-950">{{ __($order->payment_method) }}</strong></p>
                 <p><span class="text-stone-500">{{ __('Status:') }}</span> <strong class="text-stone-950">{{ __($order->payment_status) }}</strong></p>
                 @if($order->coupon_code)
                     <p><span class="text-stone-500">{{ __('Applied Voucher:') }}</span> <code class="font-mono bg-stone-200 px-1 py-0.5 text-stone-800">{{ $order->coupon_code }}</code></p>
                 @endif
-                <p class="text-[11px] text-stone-500 pt-2 font-light">{{ __('Courier receipt provided upon handover.') }}</p>
+                <p class="text-[10px] sm:text-[11px] text-stone-500 pt-1 font-light">{{ __('Courier receipt provided upon handover.') }}</p>
             </div>
         </div>
 
