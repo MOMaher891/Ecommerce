@@ -7,6 +7,23 @@
 @theme {
     --font-serif: 'Playfair Display', Georgia, serif;
     --font-sans: 'Cairo', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+    --color-olive-950: #1F2117;
+    --color-olive-900: #2C2E20;
+    --color-olive-800: #3D3F2E;
+    --color-olive-700: #4F513C;
+    --color-olive-600: #62654D;
+    --color-olive-500: #777B60;
+
+    --color-taupe-800: #5E5A4D;
+    --color-taupe-700: #777263;
+    --color-taupe-600: #8E8878;
+    --color-taupe-500: #A7A191;
+    --color-taupe-400: #C2BCAC;
+    --color-taupe-300: #D8D3C6;
+    --color-taupe-200: #E8E5DC;
+    --color-taupe-100: #F3F1EC;
+    --color-taupe-50:  #FAF9F6;
 }
 
 [x-cloak] {
